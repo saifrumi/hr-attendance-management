@@ -11,8 +11,9 @@ Attendance, rostering and branch-coverage system for a company organised as
 
 | Topic | Rule |
 |---|---|
-| Executive | 8 h per day, 6 days a week, 1 weekly off |
-| Labour | 12 h per day, 6 days a week, 1 weekly off |
+| Executive | 8 h per day, 6 days a week, 1 weekly leave |
+| Labour | 12 h per day, 6 days a week, 1 weekly leave |
+| Weekly leave | HR picks the day per employee and week (Monday–Sunday); otherwise the employee's default day applies |
 | 24/7 branch | Always open |
 | Daytime branch | 08:00–23:00, closed one day a week (every employee's weekly off) |
 | Head office | General shift 09:00–17:00, executives only, no zone, no coverage rule |
@@ -44,9 +45,14 @@ With six working days per person, `ceil(shifts per day × open days / 6)`:
 | 24/7 | 4 | 3 |
 | Daytime | 2 | 2 |
 
-The roster generator staggers weekly offs and reports any coverage gaps. The first
+The roster generator follows the weekly leave, staggers default offs and reports any coverage gaps. The first
 day of a brand-new 24/7 roster shows a 00:00–06:00 gap because no night shift
 precedes it.
+
+Saving weekly leave regenerates that week's not-yet-started shifts if the branch
+already has a roster, replacing manual assignments among them. Days that are past,
+attended or already started cannot become leave. In a branch with a closing day,
+that day is always the weekly leave.
 
 ## Table design
 
@@ -63,6 +69,14 @@ erDiagram
     Branches ||--o{ AttendanceRecords : at
     RosterEntries |o--o{ AttendanceRecords : fulfils
     Employees ||--o{ LeaveRequests : requests
+    Employees ||--o{ EmployeeWeeklyLeaves : "is given"
+
+    EmployeeWeeklyLeaves {
+        int Id PK
+        int EmployeeId FK "unique with WeekStart"
+        date WeekStart "Monday"
+        date LeaveDate
+    }
 
     Companies {
         int Id PK
@@ -167,6 +181,7 @@ All endpoints except login need `Authorization: Bearer <token>`.
 | `GET, POST /api/roster`; `DELETE /api/roster/{id}` | Admin | Roster entries |
 | `GET /api/roster/shifts`, `/coverage` | Admin | Shifts and coverage gaps |
 | `POST /api/roster/generate` | Admin | Generate a roster |
+| `GET, PUT /api/weekly-leaves` | Admin | Read and save a branch's weekly leave sheet |
 | `GET /api/attendance`; `PUT /api/attendance/{id}` | Admin | View and correct attendance |
 | `POST /api/attendance/{employeeId}/check-in`, `/check-out` | Admin | Record for an employee |
 | `GET /api/me/today`, `/roster`, `/attendance` | Employee | Own data |
@@ -183,6 +198,7 @@ In development, Swagger UI is at <http://localhost:5202/swagger>.
 |---|---|---|
 | Dashboard | Admin | Who is present at each branch, with alerts |
 | Zones, Branches, Employees | Admin | Organisation setup |
+| Weekly leave | Admin (HR) | Employee × day grid to set each week's leave |
 | Roster | Admin | Generate and edit rosters, see gaps |
 | Attendance | Admin | Daily records and corrections |
 | Report | Admin | Monthly summary |
@@ -212,7 +228,8 @@ npm start
 Sign in as `admin`, or as an employee using the lowercase employee code
 (for example `ex004`). Without `Seed__AdminPassword`, development generates one
 and writes it to the API log. Demo employee logins are created only when
-`Seed__DemoPassword` is set. Seeding happens on an empty database.
+`Seed__DemoPassword` is set. Seeding happens on an empty database. The SQLite
+database is not migrated: delete `hr-attendance.db` after a schema change.
 
 ### Tests and builds
 

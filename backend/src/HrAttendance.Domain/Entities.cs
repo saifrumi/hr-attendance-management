@@ -104,6 +104,17 @@ public class AttendanceRecord
     public string? Remarks { get; set; }
 }
 
+/// <summary>The weekly off HR picked for one week; without it the employee's default day applies.</summary>
+public class EmployeeWeeklyLeave
+{
+    public int Id { get; set; }
+    public int EmployeeId { get; set; }
+    public Employee? Employee { get; set; }
+    /// <summary>Always a Monday.</summary>
+    public DateOnly WeekStart { get; set; }
+    public DateOnly LeaveDate { get; set; }
+}
+
 public class LeaveRequest
 {
     public int Id { get; set; }

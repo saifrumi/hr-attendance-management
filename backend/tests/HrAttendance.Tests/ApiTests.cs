@@ -102,6 +102,36 @@ public class ApiTests
     }
 
     [Fact]
+    public async Task Weekly_leave_moves_the_off_day_and_rebuilds_the_roster()
+    {
+        using var factory = new ApiFactory();
+        var admin = await SignIn(factory, "admin");
+        var branches = await Get<List<BranchDto>>(admin, "api/branches");
+        var branch = branches.Single(b => b.OperationType == BranchOperationType.TwentyFourSeven);
+        var monday = new DateOnly(2027, 1, 4);
+        (await admin.PostAsJsonAsync("api/roster/generate", new GenerateRosterRequest(branch.Id, monday, 7))).EnsureSuccessStatusCode();
+        var row = (await Get<WeeklyLeaveSheet>(admin, $"api/weekly-leaves?branchId={branch.Id}&weekStart=2027-01-04")).Rows[0];
+        var newDate = row.LeaveDate == monday ? monday.AddDays(1) : monday;
+
+        var response = await admin.PutAsJsonAsync("api/weekly-leaves",
+            new SaveWeeklyLeaveRequest(branch.Id, monday, [new(row.EmployeeId, newDate)]));
+
+        response.EnsureSuccessStatusCode();
+        Assert.True((await response.Content.ReadFromJsonAsync<WeeklyLeaveResult>(Json))!.RosterUpdated);
+        var worked = (await Get<List<RosterDto>>(admin, $"api/roster?branchId={branch.Id}&from=2027-01-04&to=2027-01-10"))
+            .Where(r => r.EmployeeId == row.EmployeeId).Select(r => r.WorkDate).ToList();
+        Assert.DoesNotContain(newDate, worked);
+        Assert.Contains(row.LeaveDate, worked);
+
+        var closing = branches.First(b => b.ClosedDay is not null);
+        var locked = (await Get<WeeklyLeaveSheet>(admin, $"api/weekly-leaves?branchId={closing.Id}&weekStart=2027-01-04")).Rows[0];
+        var moved = locked.LeaveDate == monday ? monday.AddDays(1) : monday;
+        var rejected = await admin.PutAsJsonAsync("api/weekly-leaves",
+            new SaveWeeklyLeaveRequest(closing.Id, monday, [new(locked.EmployeeId, moved)]));
+        Assert.Equal(HttpStatusCode.BadRequest, rejected.StatusCode);
+    }
+
+    [Fact]
     public async Task Employees_cannot_use_admin_endpoints_and_head_office_takes_no_labour()
     {
         using var factory = new ApiFactory();

@@ -22,13 +22,14 @@ public class RosterService(AppDbContext db, BusinessClock clock)
 
         var request = await BuildRequestAsync(branch, from, days, replaceable.Select(r => r.Id).ToHashSet());
         // Delete first: the replacements reuse the same (employee, date) unique keys.
-        await using var transaction = await db.Database.BeginTransactionAsync();
+        await using var transaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync() : null;
         db.RosterEntries.RemoveRange(replaceable);
         await db.SaveChangesAsync();
         // Never create already finished shifts: they would be reported as absences.
         db.RosterEntries.AddRange(RosterGenerator.Generate(request).Where(r => r.EndAt > now));
         await db.SaveChangesAsync();
-        await transaction.CommitAsync();
+        if (transaction is not null) await transaction.CommitAsync();
 
         return await CoverageAsync(branchId, from, to);
     }
@@ -112,6 +113,11 @@ public class RosterService(AppDbContext db, BusinessClock clock)
             .Where(r => ids.Contains(r.EmployeeId) && r.WorkDate >= before && r.WorkDate <= after)
             .ToListAsync();
         var shifts = await db.Shifts.AsNoTracking().ToListAsync();
-        return new(branch, shifts, employees, from, days, leaves, existing.Where(r => !excluded.Contains(r.Id)).ToList());
+        var firstWeek = WorkPolicy.WeekStart(from);
+        var weeklyLeaves = await db.EmployeeWeeklyLeaves.AsNoTracking()
+            .Where(l => ids.Contains(l.EmployeeId) && l.WeekStart >= firstWeek && l.WeekStart <= to)
+            .ToListAsync();
+        return new(branch, shifts, employees, from, days, leaves,
+            existing.Where(r => !excluded.Contains(r.Id)).ToList(), weeklyLeaves);
     }
 }

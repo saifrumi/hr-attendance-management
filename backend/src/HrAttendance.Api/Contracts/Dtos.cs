@@ -44,6 +44,13 @@ public record AddRosterRequest(int EmployeeId, int ShiftId, DateOnly WorkDate);
 public record RosterDto(int Id, int EmployeeId, string EmployeeCode, string EmployeeName, EmployeeType EmployeeType,
     int ShiftId, string ShiftName, DateOnly WorkDate, DateTime StartAt, DateTime EndAt);
 
+public record WeeklyLeaveRow(int EmployeeId, string EmployeeCode, string EmployeeName, EmployeeType EmployeeType,
+    DateOnly LeaveDate, bool IsDefined, bool IsLocked, List<DateOnly> AttendedDates, List<DateOnly> ApprovedLeaveDates);
+public record WeeklyLeaveSheet(DateOnly WeekStart, DateOnly Today, List<WeeklyLeaveRow> Rows);
+public record WeeklyLeaveItem(int EmployeeId, DateOnly LeaveDate);
+public record SaveWeeklyLeaveRequest(int BranchId, DateOnly WeekStart, [Required, MinLength(1)] List<WeeklyLeaveItem> Items);
+public record WeeklyLeaveResult(bool RosterUpdated, List<CoverageGap> Gaps);
+
 public record SelfAttendanceRequest([StringLength(500)] string? Remarks);
 public record ManualAttendanceRequest(DateTime? At, [Required, StringLength(500)] string Remarks, bool OverrideCoverage = false);
 public record CorrectAttendanceRequest(DateTime CheckInAt, DateTime? CheckOutAt, [Required, StringLength(500)] string Remarks);

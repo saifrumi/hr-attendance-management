@@ -83,6 +83,24 @@ export interface CoverageGap {
   to: string;
 }
 
+export interface WeeklyLeaveRow {
+  employeeId: number;
+  employeeCode: string;
+  employeeName: string;
+  employeeType: EmployeeType;
+  leaveDate: string;
+  isDefined: boolean;
+  isLocked: boolean;
+  attendedDates: string[];
+  approvedLeaveDates: string[];
+}
+
+export interface WeeklyLeaveSheet {
+  weekStart: string;
+  today: string;
+  rows: WeeklyLeaveRow[];
+}
+
 export interface Attendance {
   id: number;
   employeeId: number;

@@ -109,6 +109,10 @@ public class DashboardController(AppDbContext db, AttendanceService attendance, 
         var leaves = (await db.Leaves
                 .Where(l => l.Status == LeaveStatus.Approved && l.FromDate <= to && l.ToDate >= from).AsNoTracking().ToListAsync())
             .ToLookup(l => l.EmployeeId);
+        var firstWeek = WorkPolicy.WeekStart(from);
+        var weeklyLeaves = (await db.EmployeeWeeklyLeaves
+                .Where(l => l.WeekStart >= firstWeek && l.WeekStart <= to).AsNoTracking().ToListAsync())
+            .ToLookup(l => l.EmployeeId);
 
         return employees.Select(e =>
         {
@@ -116,7 +120,8 @@ public class DashboardController(AppDbContext db, AttendanceService attendance, 
             var attended = own.Select(a => a.WorkDate).ToHashSet();
             var leaveDates = leaves[e.Id]
                 .SelectMany(l => Enumerable.Range(0, l.ToDate.DayNumber - l.FromDate.DayNumber + 1).Select(l.FromDate.AddDays))
-                .Where(d => d >= from && d <= to && d.DayOfWeek != e.WeeklyOffDay)
+                .Where(d => d >= from && d <= to
+                    && d != WorkPolicy.OffDate(e, WorkPolicy.WeekStart(d), e.Branch!.ClosedDay, weeklyLeaves[e.Id]))
                 .ToHashSet();
             return new MonthlyReportRow(
                 e.Id, e.Code, e.FullName, e.Type, e.Branch!.Name,

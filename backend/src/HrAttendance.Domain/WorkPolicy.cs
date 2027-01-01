@@ -15,6 +15,20 @@ public static class WorkPolicy
 
     public static bool IsOpenOn(Branch branch, DateOnly date) => branch.ClosedDay != date.DayOfWeek;
 
+    public static DateOnly WeekStart(DateOnly date) => date.AddDays(-DaysFromMonday(date.DayOfWeek));
+
+    /// <summary>The single weekly off in a week. A branch's closing day always wins.</summary>
+    public static DateOnly OffDate(Employee employee, DateOnly weekStart, DayOfWeek? closedDay,
+        IEnumerable<EmployeeWeeklyLeave> weeklyLeaves)
+    {
+        var defined = closedDay is null
+            ? weeklyLeaves.FirstOrDefault(l => l.EmployeeId == employee.Id && l.WeekStart == weekStart)
+            : null;
+        return defined?.LeaveDate ?? weekStart.AddDays(DaysFromMonday(closedDay ?? employee.WeeklyOffDay));
+    }
+
+    private static int DaysFromMonday(DayOfWeek day) => ((int)day + 6) % 7;
+
     public static (DateTime Start, DateTime End) OpenWindow(BranchOperationType type, DateOnly date) => type switch
     {
         BranchOperationType.TwentyFourSeven => (At(date, 0), At(date.AddDays(1), 0)),

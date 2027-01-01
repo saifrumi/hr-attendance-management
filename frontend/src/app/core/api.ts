@@ -1,7 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import {
-  Attendance, Branch, CoverageGap, Employee, Leave, MonthlyReportRow, Presence, RosterEntry, Shift, Today, Zone,
+  Attendance, Branch, CoverageGap, Employee, Leave, MonthlyReportRow, Presence, RosterEntry, Shift, Today,
+  WeeklyLeaveSheet, Zone,
 } from './models';
 
 type Query = Record<string, string | number>;
@@ -30,6 +31,11 @@ export class Api {
   addRoster = (employeeId: number, shiftId: number, workDate: string) =>
     this.post<RosterEntry>('roster', { employeeId, shiftId, workDate });
   deleteRoster = (id: number) => this.http.delete(`/api/roster/${id}`);
+
+  weeklyLeaves = (branchId: number, weekStart: string) =>
+    this.get<WeeklyLeaveSheet>('weekly-leaves', { branchId, weekStart });
+  saveWeeklyLeaves = (branchId: number, weekStart: string, items: { employeeId: number; leaveDate: string }[]) =>
+    this.http.put<{ rosterUpdated: boolean; gaps: CoverageGap[] }>('/api/weekly-leaves', { branchId, weekStart, items });
 
   attendance = (from: string, to: string, branchId?: number | null) =>
     this.get<Attendance[]>('attendance', { from, to, ...(branchId ? { branchId } : {}) });

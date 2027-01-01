@@ -12,6 +12,7 @@ export const routes: Routes = [
   { path: 'branches', canActivate: admin, loadComponent: () => import('./pages/branches').then((m) => m.BranchesPage) },
   { path: 'employees', canActivate: admin, loadComponent: () => import('./pages/employees').then((m) => m.EmployeesPage) },
   { path: 'roster', canActivate: admin, loadComponent: () => import('./pages/roster').then((m) => m.RosterPage) },
+  { path: 'weekly-leave', canActivate: admin, loadComponent: () => import('./pages/weekly-leave').then((m) => m.WeeklyLeavePage) },
   { path: 'attendance', canActivate: admin, loadComponent: () => import('./pages/attendance').then((m) => m.AttendancePage) },
   { path: 'report', canActivate: admin, loadComponent: () => import('./pages/report').then((m) => m.ReportPage) },
   { path: 'leaves', canActivate: [requireRole()], loadComponent: () => import('./pages/leaves').then((m) => m.LeavesPage) },

@@ -44,6 +44,7 @@ builder.Services.AddSingleton(sp =>
 builder.Services.AddSingleton<TokenService>();
 builder.Services.AddScoped<AttendanceService>();
 builder.Services.AddScoped<RosterService>();
+builder.Services.AddScoped<WeeklyLeaveService>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
 builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)

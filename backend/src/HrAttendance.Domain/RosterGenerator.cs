@@ -8,7 +8,8 @@ public record RosterRequest(
     int Days,
     IReadOnlyList<LeaveRequest> ApprovedLeaves,
     /// <summary>Existing entries around the period, used for rest-time and double-booking checks.</summary>
-    IReadOnlyList<RosterEntry> FixedEntries);
+    IReadOnlyList<RosterEntry> FixedEntries,
+    IReadOnlyList<EmployeeWeeklyLeave>? WeeklyLeaves = null);
 
 /// <summary>
 /// Builds a roster in two passes: a backtracking search that puts one executive and one labour on every shift,
@@ -107,7 +108,9 @@ public static class RosterGenerator
     /// <summary>Weekly off, join date, leave, one shift per day and minimum rest.</summary>
     public static bool CanWork(RosterRequest request, Employee employee, DateOnly date, Shift shift, IReadOnlyList<RosterEntry> booked)
     {
-        if (employee.WeeklyOffDay == date.DayOfWeek || date < employee.JoinDate) return false;
+        var offDate = WorkPolicy.OffDate(employee, WorkPolicy.WeekStart(date), request.Branch.ClosedDay,
+            request.WeeklyLeaves ?? []);
+        if (date == offDate || date < employee.JoinDate) return false;
         if (request.ApprovedLeaves.Any(l => l.EmployeeId == employee.Id && l.FromDate <= date && l.ToDate >= date))
             return false;
 

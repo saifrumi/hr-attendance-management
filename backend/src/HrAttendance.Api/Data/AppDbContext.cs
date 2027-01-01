@@ -14,9 +14,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<RosterEntry> RosterEntries => Set<RosterEntry>();
     public DbSet<AttendanceRecord> Attendance => Set<AttendanceRecord>();
     public DbSet<LeaveRequest> Leaves => Set<LeaveRequest>();
+    public DbSet<EmployeeWeeklyLeave> EmployeeWeeklyLeaves => Set<EmployeeWeeklyLeave>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
+        b.Entity<EmployeeWeeklyLeave>().HasIndex(x => new { x.EmployeeId, x.WeekStart }).IsUnique();
         b.Entity<Company>().Property(x => x.Name).HasMaxLength(150);
         b.Entity<Zone>(e =>
         {

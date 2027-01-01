@@ -39,7 +39,7 @@ const emptyForm = () => ({
           </select>
         </div>
         <div class="col-md-2">
-          <label class="form-label">Weekly off</label>
+          <label class="form-label">Default weekly off</label>
           <select class="form-select" name="weeklyOffDay" [(ngModel)]="form.weeklyOffDay" [disabled]="!!closedDay()">
             @for (d of days; track d) { <option [value]="d">{{ d }}</option> }
           </select>
@@ -66,7 +66,7 @@ const emptyForm = () => ({
            [value]="search()" (input)="search.set($any($event.target).value)" />
     <div class="table-responsive">
       <table class="table table-hover align-middle">
-        <thead><tr><th>Code</th><th>Name</th><th>Branch</th><th>Type</th><th>Hours/day</th><th>Weekly off</th><th>Status</th><th></th></tr></thead>
+        <thead><tr><th>Code</th><th>Name</th><th>Branch</th><th>Type</th><th>Hours/day</th><th>Default off</th><th>Status</th><th></th></tr></thead>
         <tbody>
           @for (e of filtered(); track e.id) {
             <tr [class.text-muted]="!e.isActive">

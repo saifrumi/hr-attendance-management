@@ -55,6 +55,7 @@ export class App {
     { path: '/zones', label: 'Zones', icon: 'bi-map' },
     { path: '/branches', label: 'Branches', icon: 'bi-shop' },
     { path: '/employees', label: 'Employees', icon: 'bi-people' },
+    { path: '/weekly-leave', label: 'Weekly leave', icon: 'bi-calendar2-x' },
     { path: '/roster', label: 'Roster', icon: 'bi-calendar-week' },
     { path: '/attendance', label: 'Attendance', icon: 'bi-clock-history' },
     { path: '/leaves', label: 'Leave', icon: 'bi-airplane' },

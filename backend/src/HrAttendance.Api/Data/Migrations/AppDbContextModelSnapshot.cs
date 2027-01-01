@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20270101111936_InitialCreate";
+    public override string LastMigrationId => "20270101113551_AddEmployeeWeeklyLeave";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -188,6 +188,31 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("Employees");
+            });
+
+        modelBuilder.Entity("HrAttendance.Domain.EmployeeWeeklyLeave", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<int>("EmployeeId")
+                    .HasColumnType("int");
+
+                b.Property<DateOnly>("LeaveDate")
+                    .HasColumnType("date");
+
+                b.Property<DateOnly>("WeekStart")
+                    .HasColumnType("date");
+
+                b.HasKey("Id");
+
+                b.HasIndex("EmployeeId", "WeekStart")
+                    .IsUnique();
+
+                b.ToTable("EmployeeWeeklyLeaves");
             });
 
         modelBuilder.Entity("HrAttendance.Domain.LeaveRequest", b =>
@@ -491,6 +516,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("Branch");
+            });
+
+        modelBuilder.Entity("HrAttendance.Domain.EmployeeWeeklyLeave", b =>
+            {
+                b.HasOne("HrAttendance.Domain.Employee", "Employee")
+                    .WithMany()
+                    .HasForeignKey("EmployeeId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Employee");
             });
 
         modelBuilder.Entity("HrAttendance.Domain.LeaveRequest", b =>

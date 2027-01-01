@@ -323,3 +323,39 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20270101113551_AddEmployeeWeeklyLeave'
+)
+BEGIN
+    CREATE TABLE [EmployeeWeeklyLeaves] (
+        [Id] int NOT NULL IDENTITY,
+        [EmployeeId] int NOT NULL,
+        [WeekStart] date NOT NULL,
+        [LeaveDate] date NOT NULL,
+        CONSTRAINT [PK_EmployeeWeeklyLeaves] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_EmployeeWeeklyLeaves_Employees_EmployeeId] FOREIGN KEY ([EmployeeId]) REFERENCES [Employees] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20270101113551_AddEmployeeWeeklyLeave'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_EmployeeWeeklyLeaves_EmployeeId_WeekStart] ON [EmployeeWeeklyLeaves] ([EmployeeId], [WeekStart]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20270101113551_AddEmployeeWeeklyLeave'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20270101113551_AddEmployeeWeeklyLeave', N'11.0.1');
+END;
+
+COMMIT;
+GO
+
